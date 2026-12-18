@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>Видиво</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<header class="top">
+  <button id="menu" type="button" aria-label="Меню" aria-expanded="false">≡</button>
+  <button id="back" type="button" aria-label="Назад">←</button>
+  <a class="brand" id="brand" href="#/">ВИДИВО</a>
+  <span class="ctitle" id="ctitle"></span>
+  <input id="q" type="search" placeholder="Пошук..." aria-label="Пошук" autocomplete="off" hidden>
+  <button id="fav" type="button" aria-pressed="false" aria-label="Обране">☆</button>
+  <button id="theme" type="button" aria-label="Змінити тему"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <nav id="side" aria-label="Навігація"></nav>
+  <main id="view"></main>
+</div>
+<div id="scrim" hidden></div>
+<script src="js/loader.js"></script>
+<script src="js/router.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/search.js"></script>
+<script src="js/trainer.js"></script>
+<script src="js/lib/vector.js"></script>
+<script src="js/lib/plot.js"></script>
+<script src="js/lib/mech.js"></script>
+<script src="js/lib/circuit.js"></script>
+<script src="js/lib/solver.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/engine.js"></script>
+<script src="catalog/subjects.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

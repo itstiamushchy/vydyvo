@@ -1,0 +1,12 @@
+@media print {
+  html:root[data-theme]{--bg:#fff;--panel:#fff;--text:#000;--muted:#444;--line:#888;--accent:#000;--bob:#d97706;--v-velocity:#15803d;--v-force:#dc2626}
+  body{background:#fff;color:#000}
+  .top,#side,.bar,.param,.layers,.nav,.tabs,.step-bar,#q,button,.star{display:none!important}
+  .layout{display:block;padding:0}
+  .card{display:block!important}
+  .card[data-layer] .l-u{display:block!important}
+  .card .l-a{display:none!important}
+  .box{border:1px solid #888;background:#fff;break-inside:avoid;margin-bottom:8px}
+  .scene svg{max-height:8cm;width:100%}
+  a{color:#000;text-decoration:none}
+}

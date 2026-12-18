@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Видиво. Еталонні сцени бібліотеки</title>
+<link rel="stylesheet" href="../css/themes.css">
+<link rel="stylesheet" href="../css/base.css">
+</head>
+<body>
+<main style="max-width:720px;margin:0 auto;padding:16px">
+<h1>Еталонні сцени бібліотеки графіки</h1>
+<p class="muted">Кожна сцена відтворює один примітив. Сторінка потрібна для перевірки після змін у js/lib.</p>
+<section class="box scene"><h2>line, circle, path, text, arrow</h2><svg id="s1" viewBox="0 0 320 140"></svg></section>
+<section class="box scene"><h2>spring, support (pin, roller, fixed)</h2><svg id="s2" viewBox="0 0 320 140"></svg></section>
+<section class="box scene"><h2>axes, plot</h2><svg id="s3" viewBox="0 0 320 180"></svg></section>
+<section class="box scene"><h2>resistor, source</h2><svg id="s4" viewBox="0 0 320 100"></svg></section>
+<section class="box scene"><h2>solver.rk4: гармонічний осцилятор x'' = −x</h2><svg id="s5" viewBox="0 0 320 120"></svg><p class="muted" id="o5"></p></section>
+</main>
+<script src="../js/loader.js"></script>
+<script src="../js/lib/vector.js"></script>
+<script src="../js/lib/plot.js"></script>
+<script src="../js/lib/mech.js"></script>
+<script src="../js/lib/circuit.js"></script>
+<script src="../js/lib/solver.js"></script>
+<script>
+(() => {
+  const lib = VYDYVO.lib, $ = id => document.getElementById(id);
+  let s = $('s1');
+  lib.line(s, 'rod').set(20, 20, 120, 20);
+  lib.circle(s, 14, 'bob').set(160, 40);
+  lib.path(s, 'plot').set([[200, 100], [240, 60], [280, 100]]);
+  lib.text(s, 'Підпис', 'label').set(20, 60);
+  lib.arrow(s, 'F', 'force').set(20, 110, 80, 0);
+  s = $('s2');
+  lib.spring(s, '').set(20, 30, 180, 30);
+  lib.support(s, 'pin').set(50, 70, 0);
+  lib.support(s, 'roller').set(130, 70, 0);
+  lib.support(s, 'fixed').set(230, 70, 0);
+  s = $('s3');
+  const ax = lib.axes(s, { x: 20, y: 10, w: 280, h: 150 }, { xmin: 0, xmax: 6.28, ymin: -1.2, ymax: 1.2 });
+  lib.plot(ax, '').set(x => Math.sin(x));
+  s = $('s4');
+  lib.resistor(s, '').set(20, 30, 160, 30);
+  lib.source(s, '').set(20, 70, 160, 70);
+  s = $('s5');
+  let st = [1, 0], t = 0;
+  const bob = lib.circle(s, 12, 'bob'), track = lib.line(s, 'rod');
+  track.set(40, 60, 280, 60);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = () => { bob.set(160 + 100 * st[0], 60); $('o5').textContent = `t = ${t.toFixed(2).replace('.', ',')} с, x = ${st[0].toFixed(3).replace('.', ',')}, cos t = ${Math.cos(t).toFixed(3).replace('.', ',')}`; };
+  draw();
+  if (!reduce) setInterval(() => { for (let i = 0; i < 4; i++) { st = lib.solver.rk4(st, v => [v[1], -v[0]], 0.01); t += 0.01; } draw(); }, 40);
+})();
+</script>
+</body>
+</html>
