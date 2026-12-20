@@ -131,7 +131,7 @@
       title: 'University Physics Volume 1, розд. 4.4 «Uniform and Nonuniform Circular Motion»',
       publisher: 'Houston: OpenStax',
       year: 2016,
-      pages: 'Розд. 4.4, рівняння 4.27–4.28',
+      pages: 'Розд. 4.4, приклад 4.11 (T = 2πr/v, ω = 2π/T) і рівняння 4.27',
       url: 'https://openstax.org/books/university-physics-volume-1/pages/4-4-uniform-and-nonuniform-circular-motion',
       accessed: '2026-12-18'
     }]

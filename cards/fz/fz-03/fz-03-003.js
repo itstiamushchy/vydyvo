@@ -148,7 +148,7 @@
       title: 'College Physics for AP® Courses, розд. 6.3 «Centripetal Force», приклад 6.4(b)',
       publisher: 'Houston: OpenStax',
       year: 2015,
-      pages: 'Розд. 6.3, рівняння 6.27–6.30',
+      pages: 'Розд. 6.3, рівняння 6.27–6.29',
       url: 'https://openstax.org/books/college-physics-ap-courses/pages/6-3-centripetal-force',
       accessed: '2026-12-18'
     }]
