@@ -17,7 +17,7 @@
     desc: 'На брусок на похилій площині діють сила тяжіння mg, нормальна реакція N і сила тертя f; силу тяжіння розкладають на складову вздовж площини mg·sinα, що стягує брусок, і складову mg·cosα, що притискає його до поверхні: N = mg·cosα. ' +
           'Поки mg·sinα ≤ μN, тертя спокою утримує брусок (f = mg·sinα); якщо tgα > μ, брусок ковзає з прискоренням a = g(sinα − μcosα), тож критичний кут α_кр = arctg μ не залежить від маси. ' +
           'Модель: матеріальна точка, сухе тертя з однаковим μ для спокою й ковзання, g = 9,8 м/с².',
-    formula: '<math display="block"><mi>N</mi><mo>=</mo><mi>m</mi><mi>g</mi><mi>cos</mi><mi>α</mi><mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><mi>g</mi><mo>(</mo><mi>sin</mi><mi>α</mi><mo>−</mo><mi>μ</mi><mi>cos</mi><mi>α</mi><mo>)</mo></math>' +
+    formula: '<math display="block"><mi>N</mi><mo>=</mo><mi>m</mi><mi>g</mi><mi>cos</mi><mi>α</mi></math><math display="block"><mi>a</mi><mo>=</mo><mi>g</mi><mo>(</mo><mi>sin</mi><mi>α</mi><mo>−</mo><mi>μ</mi><mi>cos</mi><mi>α</mi><mo>)</mo></math>' +
              '<math display="block"><mi>tg</mi><msub><mi>α</mi><mi>кр</mi></msub><mo>=</mo><mi>μ</mi></math>',
     vars: [
       ['α', 'кут нахилу площини', '°'],
@@ -145,7 +145,7 @@
       title: 'University Physics Volume 1, розд. 6.2 «Friction»',
       publisher: 'Houston: OpenStax',
       year: 2016,
-      pages: 'Розд. 6.2, рівняння 6.1–6.2, приклад 6.11 «Downhill Skier»',
+      pages: 'Розд. 6.2, рівняння 6.1–6.2, приклад 6.11',
       url: 'https://openstax.org/books/university-physics-volume-1/pages/6-2-friction',
       accessed: '2026-12-19'
     }]
