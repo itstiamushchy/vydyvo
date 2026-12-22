@@ -14,7 +14,7 @@
           'На горизонтальній поверхні N = m·g, тому f = μ·m·g, прискорення гальмування a = f/m = μ·g не залежить від маси, а гальмівний шлях s = v₀²/(2μg). ' +
           'Картка показує брусок, що гальмує, зі стрілками сил N і f. ' +
           'Модель: сухе тертя, μ стале й не залежить від швидкості, поверхня горизонтальна, g = 9,8 м/с².',
-    formula: '<math display="block"><mi>f</mi><mo>=</mo><mi>μ</mi><mi>N</mi><mo>=</mo><mi>μ</mi><mi>m</mi><mi>g</mi></math><math display="block"><mi>a</mi><mo>=</mo><mi>μ</mi><mi>g</mi></math><math display="block"><mi>s</mi><mo>=</mo><mfrac><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mrow><mn>2</mn><mi>μ</mi><mi>g</mi></mrow></mfrac></math>',
+    formula: '<math display="block"><mi>f</mi><mo>=</mo><mi>μ</mi><mi>N</mi><mo>=</mo><mi>μ</mi><mi>m</mi><mi>g</mi><mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><mi>μ</mi><mi>g</mi><mo>,</mo><mspace width="1em"/><mi>s</mi><mo>=</mo><mfrac><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mrow><mn>2</mn><mi>μ</mi><mi>g</mi></mrow></mfrac></math>',
     vars: [
       ['m', 'маса бруска', 'кг'],
       ['μ', 'коефіцієнт тертя ковзання', '—'],

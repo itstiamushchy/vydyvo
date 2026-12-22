@@ -1,185 +1,174 @@
-/* Картка fz-08-004. Модель: вантаж m = 1 кг на пружині k = 40 Н/м під дією гармонічної сили F₀·cos(ωt) і сили опору −b·v, b = 2mβ; усталені коливання x = A(ω)·cos(ωt − δ). A = (F₀/m)/√((ω₀² − ω²)² + 4β²ω²). */
+/* Картка fz-08-004. Модель: усталені вимушені коливання тягарця маси m на пружині жорсткістю k = 100 Н/м під дією гармонічної сили F = F₀·cos(ωt) з опором F = −b·v; амплітуда A = F₀/√(m²(ω² − ω₀²)² + b²ω²); перехідний процес не враховано. */
 (() => {
-  const M0 = 1, K0 = 40, FM = 3, XC = 180, GB = { x: 44, y: 124, w: 286, h: 96 };
   const fmt = x => String(+(Math.abs(x) < 1e-9 ? 0 : x).toPrecision(4)).replace('.', ',').replace('-', '−');
-  const num = (x, d = 1) => (Math.abs(x) < 1e-9 ? 0 : x).toFixed(d).replace('.', ',').replace('-', '−');
+  const num = (x, d = 2) => (Math.abs(x) < 1e-9 ? 0 : x).toFixed(d).replace('.', ',').replace('-', '−');
   const st = (o, s) => { Object.assign(o.el.style, s); return o; };
-  const amp = (m, k, beta, F0, w) => { const w0s = k / m; return (F0 / m) / Math.sqrt((w0s - w * w) ** 2 + 4 * beta * beta * w * w); };
-  const res = (m, k, beta) => { const d = k / m - 2 * beta * beta; return d > 0 ? Math.sqrt(d) : 0; };
-  const phase = (m, k, beta, w) => Math.atan2(2 * beta * w, k / m - w * w) * 180 / Math.PI;
+  const K = 100, XEQ = 190, WALL = 30, BW = 30, GB = { x: 44, y: 150, w: 296, h: 110 }, WMAX = 20;
+  const amp = (m, k, b, F0, w) => F0 / Math.sqrt(m * m * Math.pow(w * w - k / m, 2) + b * b * w * w);
+  const delta = (m, k, b, w) => Math.atan2(b * w, m * (k / m - w * w));   // x = A·cos(ωt − δ), сила F₀·cos(ωt)
 
   VYDYVO.card({
     id: 'fz-08-004',
     title: 'Вимушені коливання та резонанс',
-    level: 4,
-    tags: ['вимушені коливання', 'резонанс', 'власна частота', 'амплітуда', 'згасання', 'резонансна крива'],
-    desc: 'Під дією періодичної сили F₀·cos(ωt) система після перехідного процесу коливається з частотою сили, а амплітуда залежить від співвідношення ω і власної частоти ω₀ = √(k/m). ' +
-          'Коли частота сили наближається до власної, амплітуда різко зростає — резонанс; чим менше згасання, тим вищий і вужчий пік. Без опору амплітуда в моделі необмежена. ' +
-          'Модель: m = 1 кг, k = 40 Н/м, опір F = −b·v (b = 2mβ), усталений режим; точне положення піка ω_рез = √(ω₀² − 2β²) виведено з формули амплітуди.',
+    level: 3,
+    tags: ['коливання', 'вимушені коливання', 'резонанс', 'амплітуда', 'згасання'],
+    desc: 'Під дією періодичної сили система коливається з частотою цієї сили, а амплітуда усталених коливань залежить від співвідношення частоти ω сили й власної частоти ω₀ = √(k/m). ' +
+          'Найбільша амплітуда виникає, коли частота сили збігається з власною частотою системи (резонанс); чим менше згасання, тим вищий і вужчий пік. ' +
+          'Картка показує резонансну криву A(ω) і рух тягарця (модель: лінійний опір, k = 100 Н/м, усталений режим; зміщення тягарця на малюнку показано в масштабі до піку).',
     formula: '<math display="block"><mi>A</mi><mo>=</mo><mfrac><msub><mi>F</mi><mn>0</mn></msub><msqrt><mrow><msup><mi>m</mi><mn>2</mn></msup><msup><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><msup><mi>ω</mi><mn>2</mn></msup></mrow></msqrt></mfrac></math>' +
-             '<math display="block"><msub><mi>ω</mi><mi>рез</mi></msub><mo>=</mo><msqrt><mrow><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><msup><mi>β</mi><mn>2</mn></msup></mrow></msqrt></math>',
+             '<math display="block"><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><msqrt><mfrac><mi>k</mi><mi>m</mi></mfrac></msqrt><mo>,</mo><mspace width="1em"/><mi>A</mi><mo>(</mo><msub><mi>ω</mi><mn>0</mn></msub><mo>)</mo><mo>=</mo><mfrac><msub><mi>F</mi><mn>0</mn></msub><mrow><mi>b</mi><msub><mi>ω</mi><mn>0</mn></msub></mrow></mfrac></math>',
     vars: [
       ['F₀', 'амплітуда зовнішньої сили', 'Н'],
-      ['m', 'маса вантажу', 'кг'],
-      ['k', 'жорсткість пружини', 'Н/м'],
-      ['ω₀', 'власна кутова частота, √(k/m)', 'рад/с'],
-      ['ω, f', 'кутова частота й частота сили (ω = 2πf)', 'рад/с; Гц'],
-      ['b, β', 'коефіцієнт опору; β = b/(2m)', 'кг/с; 1/с'],
-      ['A', 'амплітуда усталених коливань', 'м'],
-      ['δ', 'відставання коливань за фазою від сили', '°']
+      ['ω', 'колова частота зовнішньої сили', 'рад/с'],
+      ['ω₀', 'власна колова частота, √(k/m)', 'рад/с'],
+      ['m', 'маса тягарця', 'кг'],
+      ['b', 'коефіцієнт опору (F = −b·v)', 'кг/с'],
+      ['A', 'амплітуда усталених коливань', 'м']
     ],
     params: [
-      { key: 'fd', label: 'Частота сили f', unit: 'Гц', min: 0.1, max: 3, step: 0.05, def: 0.8 },
-      { key: 'beta', label: 'Коефіцієнт згасання β', unit: '1/с', min: 0.1, max: 2, step: 0.05, def: 0.5 },
-      { key: 'F0', label: 'Амплітуда сили F₀', unit: 'Н', min: 1, max: 20, step: 1, def: 10 }
+      { key: 'w', label: 'Частота сили ω', unit: 'рад/с', min: 1, max: 20, step: 0.5, def: 8 },
+      { key: 'b', label: 'Опір b', unit: 'кг/с', min: 0.5, max: 10, step: 0.5, def: 2 },
+      { key: 'F0', label: 'Амплітуда сили F₀', unit: 'Н', min: 0.5, max: 5, step: 0.5, def: 1 },
+      { key: 'm', label: 'Маса m', unit: 'кг', min: 0.5, max: 2, step: 0.1, def: 1 }
     ],
     anim: {
-      view: [360, 372],
+      view: [360, 346],
       setup(svg, lib) {
-        const el = { lib, svg, sig: '' };
-        el.wall = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '3' }); el.wall.set(20, 30, 20, 74);
-        el.floor = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '2' }); el.floor.set(20, 74, 350, 74);
-        el.eq = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '1', strokeDasharray: '4 4' }); el.eq.set(XC, 22, XC, 74);
-        el.spr = lib.spring(svg, ''); st(el.spr, { stroke: 'var(--text)', strokeWidth: '2' });
-        el.blk = st(lib.path(svg, ''), { fill: 'var(--accent)', fillOpacity: '0.25', stroke: 'var(--accent)', strokeWidth: '2.5' });
+        const el = { lib, svg };
+        el.wall = st(lib.line(svg, ''), { stroke: 'var(--text)', strokeWidth: '4' }); el.wall.set(WALL, 40, WALL, 100);
+        el.floor = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '2' }); el.floor.set(WALL, 100, 350, 100);
+        el.sp = st(lib.path(svg, ''), { stroke: 'var(--text)', strokeWidth: '2', fill: 'none' });
+        el.blk = st(lib.path(svg, ''), { fill: 'var(--accent)', fillOpacity: '0.35', stroke: 'var(--accent)', strokeWidth: '2.5' });
         el.F = lib.arrow(svg, 'F', 'force');
-        lib.text(svg, 'Масштаб сцени умовний; час реальний', 'muted-label').set(8, 12);
         lib.text(svg, 'A, м', 'muted-label').set(6, GB.y - 8);
-        lib.text(svg, 'f, Гц', 'muted-label').set(GB.x + GB.w - 26, GB.y + GB.h + 28);
-        el.f0 = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '1.5', strokeDasharray: '4 4' });
-        el.t0 = lib.text(svg, 'f₀', 'label'); el.t0.el.style.fill = 'var(--text)';
-        el.dot = lib.circle(svg, 5, 'bob');
-        const mk = () => { const q = lib.text(svg, '', 'label'); q.el.style.fill = 'var(--text)'; q.el.style.fontSize = '13px'; return q; };
-        el.r = [0, 1, 2, 3, 4].map(mk);
+        lib.text(svg, 'ω, рад/с', 'muted-label').set(GB.x + GB.w - 50, GB.y + GB.h + 20);
+        el.curve = st(lib.path(svg, ''), { stroke: 'var(--accent)', strokeWidth: '2.5', fill: 'none' });
+        el.w0 = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '1' }); el.w0.el.setAttribute('stroke-dasharray', '4 4');
+        el.w0t = lib.text(svg, 'ω₀', 'muted-label');
+        el.dot = lib.circle(svg, 6, 'bob');
+        const mk = y => { const q = lib.text(svg, '', 'label'); q.el.style.fill = 'var(--text)'; q.el.style.fontSize = '13px'; q.set(8, y); return q; };
+        el.r1 = mk(298); el.r2 = mk(316); el.r3 = mk(334);
+        el.sig = '';
         return el;
       },
       frame(t, p, el) {
-        const { svg, lib } = el, w0 = Math.sqrt(K0 / M0), w = 2 * Math.PI * p.fd, wr = res(M0, K0, p.beta);
-        const Af = f => amp(M0, K0, p.beta, p.F0, 2 * Math.PI * f), sig = [p.beta, p.F0].join('|');
-        let ym = 0; for (let i = 0; i <= 300; i++) ym = Math.max(ym, Af(FM * i / 300));
+        const { svg, lib } = el, w0 = Math.sqrt(K / p.m), A = amp(p.m, K, p.b, p.F0, p.w);
+        const sig = [p.m, p.b, p.F0].join('|');
         if (el.sig !== sig) {
           if (el.ax) el.ax.el.remove();
-          if (el.cv) el.cv.el.remove();
-          el.ax = lib.axes(svg, GB, { xmin: 0, xmax: FM, ymin: 0, ymax: ym * 1.1 });
-          el.cv = lib.plot(el.ax, ''); el.cv.el.classList.remove('plot'); Object.assign(el.cv.el.style, { stroke: 'var(--accent)', strokeWidth: '2.5' }); el.cv.set(Af);
+          let pk = 0;
+          for (let i = 0; i <= 240; i++) pk = Math.max(pk, amp(p.m, K, p.b, p.F0, 0.1 + (WMAX - 0.1) * i / 240));
+          el.pk = pk;
+          el.ax = lib.axes(svg, GB, { xmin: 0, xmax: WMAX, ymin: 0, ymax: pk * 1.15 });
+          const cv = [];
+          for (let i = 0; i <= 240; i++) { const w = 0.1 + (WMAX - 0.1) * i / 240; cv.push(el.ax.toXY(w, amp(p.m, K, p.b, p.F0, w))); }
+          el.curve.set(cv);
+          const [x0, y0] = el.ax.toXY(w0, 0), [, y1] = el.ax.toXY(w0, pk * 1.15);
+          el.w0.set(x0, y0, x0, y1); el.w0t.set(x0 - 8, y1 + 12);
+          for (const q of [el.w0, el.curve]) svg.appendChild(q.el);
           el.sig = sig;
         }
-        const A = Af(p.fd), dl = phase(M0, K0, p.beta, w), x = A * Math.cos(w * t - dl * Math.PI / 180), sc = 55 / ym, px = XC + sc * x, bw = 44;
-        el.blk.set([[px - bw / 2, 74], [px + bw / 2, 74], [px + bw / 2, 38], [px - bw / 2, 38], [px - bw / 2, 74]]);
-        el.spr.set(20, 56, px - bw / 2, 56);
-        el.F.set(px + bw / 2, 56, 40 * Math.cos(w * t) * p.F0 / 20 + 1e-4, 0);
-        const [hx] = el.ax.toXY(w0 / (2 * Math.PI), 0), [, y0] = el.ax.toXY(0, 0), [, y1] = el.ax.toXY(0, ym * 1.1);
-        el.f0.set(hx, y0, hx, y1); el.t0.set(hx + 3, y1 + 12, 'f₀');
-        const [dx, dy] = el.ax.toXY(p.fd, A); el.dot.set(dx, dy);
-        for (const o of [el.f0, el.t0, el.blk, el.F, el.dot]) svg.appendChild(o.el);
-        el.r[0].set(8, 262, `f₀ = ${num(w0 / 2 / Math.PI, 3)} Гц;  f_рез = ${num(wr / 2 / Math.PI, 3)} Гц`);
-        el.r[1].set(8, 280, `f = ${num(p.fd, 2)} Гц: A = ${num(A, 3)} м`);
-        el.r[2].set(8, 298, `A(f_рез) = ${num(Af(wr / 2 / Math.PI), 3)} м;  A(0) = F₀/k = ${num(p.F0 / K0, 3)} м`);
-        el.r[3].set(8, 316, `відставання за фазою δ = ${num(dl, 1)}°`);
-        el.r[4].set(8, 334, `b = 2mβ = ${num(2 * M0 * p.beta, 2)} кг/с;  m = 1 кг, k = 40 Н/м`);
+        const d = delta(p.m, K, p.b, p.w);
+        const x = A * Math.cos(p.w * t - d), Fs = p.F0 * Math.cos(p.w * t);
+        const cx = XEQ + 80 * x / el.pk, L = cx - BW / 2, n = 12, pts = [[WALL, 70]];
+        for (let i = 0; i < n; i++) pts.push([WALL + (L - WALL) * (i + 0.5) / n, 70 + (i % 2 ? 9 : -9)]);
+        pts.push([L, 70]);
+        el.sp.set(pts);
+        el.blk.set([[L, 100], [L + BW, 100], [L + BW, 40], [L, 40], [L, 100]]);
+        el.F.set(cx, 120, 50 * Fs / p.F0, 0);
+        const [dx, dy] = el.ax.toXY(p.w, A);
+        el.dot.set(dx, dy);
+        for (const q of [el.blk, el.F, el.dot]) svg.appendChild(q.el);
+        el.r1.set(8, 298, `ω₀ = ${num(w0)} рад/с;  ω = ${num(p.w, 1)} рад/с;  ω/ω₀ = ${num(p.w / w0)}`);
+        el.r2.set(8, 316, `A = ${num(A * 100, 2)} см;  A_стат = F₀/k = ${num(p.F0 / K * 100, 2)} см`);
+        el.r3.set(8, 334, `Зсув фази: x відстає від сили на ${num(d * 180 / Math.PI, 0)}°`);
       }
     },
     example: p => {
-      const w = 2 * Math.PI * p.fd, w0 = Math.sqrt(K0 / M0), wr = res(M0, K0, p.beta), A = amp(M0, K0, p.beta, p.F0, w);
-      const b = 2 * M0 * p.beta;
+      const w0 = Math.sqrt(K / p.m), A = amp(p.m, K, p.b, p.F0, p.w), Ar = p.F0 / (p.b * w0);
       return {
-        given: `m = 1 кг; k = 40 Н/м; β = ${fmt(p.beta)} 1/с; F₀ = ${fmt(p.F0)} Н; f = ${fmt(p.fd)} Гц`,
+        given: `m = ${fmt(p.m)} кг; k = 100 Н/м; b = ${fmt(p.b)} кг/с; F₀ = ${fmt(p.F0)} Н; ω = ${fmt(p.w)} рад/с`,
         steps: [
-          `Власна частота: ω₀ = √(k/m) = ${fmt(w0)} рад/с; f₀ = ω₀/2π = ${fmt(w0 / 2 / Math.PI)} Гц`,
-          `Коефіцієнт опору: b = 2mβ = ${fmt(b)} кг/с; ω = 2πf = ${fmt(w)} рад/с`,
-          `Амплітуда: A = F₀ / √(m²(ω² − ω₀²)² + b²ω²) = ${fmt(A)} м`,
-          `Положення піка: ω_рез = √(ω₀² − 2β²) = ${fmt(wr)} рад/с; f_рез = ${fmt(wr / 2 / Math.PI)} Гц`,
-          `Статична відповідь (f → 0): F₀/k = ${fmt(p.F0 / K0)} м`
+          `ω₀ = √(k/m) = ${fmt(w0)} рад/с`,
+          `m²(ω² − ω₀²)² = ${fmt(p.m * p.m * Math.pow(p.w * p.w - w0 * w0, 2))}; b²ω² = ${fmt(p.b * p.b * p.w * p.w)}`,
+          `A = F₀/√(…) = ${fmt(A)} м = ${fmt(A * 100)} см`,
+          `У резонансі (ω = ω₀): A_рез = F₀/(b·ω₀) = ${fmt(Ar)} м; відношення A/A_рез = ${fmt(A / Ar)}`
         ],
-        answer: `A(${fmt(p.fd)} Гц) = ${fmt(A)} м; f_рез = ${fmt(wr / 2 / Math.PI)} Гц`
+        answer: `A = ${fmt(A)} м; A_рез = ${fmt(Ar)} м`
       };
     },
     apply: {
       inputs: [
-        { key: 'm', label: 'Маса m', unit: 'кг', min: 0.000001, max: 1000000, def: 1 },
-        { key: 'k', label: 'Жорсткість k', unit: 'Н/м', min: 0.000001, max: 1000000000, def: 40 },
-        { key: 'beta', label: 'Коефіцієнт згасання β = b/(2m)', unit: '1/с', min: 0.000001, max: 1000000, def: 0.5, from: 'beta' },
-        { key: 'fd', label: 'Частота сили f', unit: 'Гц', min: 0, max: 1000000, def: 0.8, from: 'fd' },
-        { key: 'F0', label: 'Амплітуда сили F₀', unit: 'Н', min: 0, max: 1000000, def: 10, from: 'F0' }
+        { key: 'm', label: 'Маса m', unit: 'кг', min: 0.001, max: 100000, def: 1, from: 'm' },
+        { key: 'k', label: 'Жорсткість k', unit: 'Н/м', min: 0.01, max: 10000000, def: 100 },
+        { key: 'b', label: 'Коефіцієнт опору b', unit: 'кг/с', min: 0.0001, max: 100000, def: 2, from: 'b' },
+        { key: 'F0', label: 'Амплітуда сили F₀', unit: 'Н', min: 0, max: 10000000, def: 1, from: 'F0' },
+        { key: 'w', label: 'Частота сили ω', unit: 'рад/с', min: 0, max: 100000, def: 8, from: 'w' }
       ],
       calc: v => {
-        const w0 = Math.sqrt(v.k / v.m), w = 2 * Math.PI * v.fd, b = 2 * v.m * v.beta, wr = res(v.m, v.k, v.beta);
-        const A = amp(v.m, v.k, v.beta, v.F0, w), dl = phase(v.m, v.k, v.beta, w), Ar = wr > 0 ? amp(v.m, v.k, v.beta, v.F0, wr) : null;
-        const peak = wr > 0 ? `Положення піка: ω_рез = √(ω₀² − 2β²) = ${fmt(wr)} рад/с; f_рез = ${fmt(wr / 2 / Math.PI)} Гц; A(f_рез) = ${fmt(Ar)} м` : 'Піка немає: 2β² ≥ ω₀², амплітуда спадає з частотою від A(0) = F₀/k';
+        const w0 = Math.sqrt(v.k / v.m), A = amp(v.m, v.k, v.b, v.F0, v.w), Ar = v.F0 / (v.b * w0);
         return {
-          warn: v.beta >= w0 ? 'β ≥ ω₀: система перезгашена, вільних коливань немає; формула усталеної амплітуди все одно справджується.' : '',
+          warn: '',
           steps: [
-            `Дано: m = ${fmt(v.m)} кг; k = ${fmt(v.k)} Н/м; β = ${fmt(v.beta)} 1/с; f = ${fmt(v.fd)} Гц; F₀ = ${fmt(v.F0)} Н`,
-            `Власна частота: ω₀ = √(k/m) = ${fmt(w0)} рад/с; f₀ = ${fmt(w0 / 2 / Math.PI)} Гц`,
-            `Коефіцієнт опору: b = 2mβ = ${fmt(b)} кг/с; ω = 2πf = ${fmt(w)} рад/с`,
-            `Амплітуда на частоті f: A = F₀ / √(m²(ω² − ω₀²)² + b²ω²) = ${fmt(A)} м`,
-            `Відставання коливань від сили за фазою: δ = ${fmt(dl)}°`,
-            peak,
-            `Статична відповідь: A(0) = F₀/k = ${fmt(v.F0 / v.k)} м`
+            `Дано: m = ${fmt(v.m)} кг; k = ${fmt(v.k)} Н/м; b = ${fmt(v.b)} кг/с; F₀ = ${fmt(v.F0)} Н; ω = ${fmt(v.w)} рад/с`,
+            `Власна частота: ω₀ = √(k/m) = ${fmt(w0)} рад/с (f₀ = ${fmt(w0 / (2 * Math.PI))} Гц)`,
+            `Амплітуда: A = F₀/√(m²(ω² − ω₀²)² + b²ω²) = ${fmt(A)} м`,
+            `Амплітуда в резонансі: A_рез = F₀/(b·ω₀) = ${fmt(Ar)} м`,
+            `Статичне зміщення від F₀: F₀/k = ${fmt(v.F0 / v.k)} м`
           ],
-          result: `f₀ = ${fmt(w0 / 2 / Math.PI)} Гц; ${wr > 0 ? 'f_рез = ' + fmt(wr / 2 / Math.PI) + ' Гц; ' : ''}A(f) = ${fmt(A)} м`
+          result: `A = ${fmt(A)} м; A_рез = ${fmt(Ar)} м`
         };
       },
       assumptions: [
-        'Усталена амплітуда: A = F₀ / √(m²(ω² − ω₀²)² + b²ω²), ω₀ = √(k/m) [1].',
-        'Амплітуда велика, коли частота сили наближається до власної; найменше згасання дає найвищий і найвужчий пік; при b → 0 амплітуда необмежено зростає [1].',
-        'Сила опору пропорційна швидкості, F = −b·v; β = b/(2m) [2].',
-        'Для зсуву піка ω_рез = √(ω₀² − 2β²) — виведення з умови dA/dω = 0 для формули [1]; фазове відставання δ = arctg(2βω/(ω₀² − ω²)) — те саме виведення.'
+        'Усталені вимушені коливання: A = F₀/√(m²(ω² − ω₀²)² + b²ω²) [1].',
+        'Найбільша амплітуда — коли частота сили дорівнює власній частоті; амплітуда в резонансі A_max = F₀/(b·ω) [1].',
+        'Чим менше згасання, тим вищий і вужчий резонансний пік; при b = 0 амплітуда в моделі нескінченна [1].'
       ],
       limits: [
-        'Описано лише усталений режим: перехідний процес після увімкнення сили не розглядається.',
-        'Лінійна модель: опір ∝ швидкості, пружина за законом Гука; у реальних системах за великих амплітуд це порушується.',
-        'Резонанс може руйнувати конструкції, тому для реальних споруд і машин потрібні окремі розрахунки та норми; картка дає лише оцінку для лінійної системи.',
-        'Сцена прив’язана до m = 1 кг і k = 40 Н/м; інші значення задаються у блоці «Застосувати».'
+        'Модель лінійна (F = −kx, F = −bv); у реальних системах при великих амплітудах з’являються нелінійні ефекти.',
+        'Показано лише усталений режим; перехідний процес на початку дії сили не враховано.',
+        'Положення піку: джерело вважає його при ω₀; для сильного згасання точний максимум A(ω) зміщений трохи нижче ω₀ (у картці крива будується за точною формулою).',
+        'У реальній системі амплітуда в резонансі обмежена опором, тому «нескінченна» амплітуда — наслідок моделі без згасання.'
       ],
       mistakes: [
-        'Вважають, що пік завжди точно на ω₀: при помітному згасанні він трохи зміщений униз до ω_рез.',
-        'Плутають частоту f (Гц) і кутову ω (рад/с): у формулі амплітуди стоїть ω = 2πf.',
-        'Підставляють β замість b у формулу амплітуди: b = 2mβ.',
-        'Вважають, що амплітуда залежить лише від сили: вона визначається ще й близькістю до ω₀ та згасанням.'
+        'Вважають, що амплітуда залежить лише від F₀: вона визначається ще співвідношенням ω/ω₀ та b.',
+        'Беруть ω у Гц, а ω₀ — у рад/с: ω = 2πf.',
+        'Вважають, що в резонансі амплітуда завжди нескінченна: вона скінченна, якщо b > 0 [1].',
+        'Плутають власну частоту системи й частоту згасаючих коливань: вони збігаються лише при b → 0.'
       ],
       refs: [
-        { name: 'Усталена амплітуда', value: 'A = F₀/√(m²(ω² − ω₀²)² + b²ω²)', src: 1 },
+        { name: 'Амплітуда усталених коливань', value: 'A = F₀/√(m²(ω² − ω₀²)² + b²ω²)', src: 1 },
         { name: 'Власна частота', value: 'ω₀ = √(k/m)', src: 1 },
-        { name: 'Сила опору', value: 'F = −b·v', src: 2 }
+        { name: 'Амплітуда в резонансі', value: 'A_max = F₀/(b·ω)', src: 1 }
       ]
     },
     quiz: [
-      { q: 'Для m = 1 кг, k = 40 Н/м яка власна частота f₀?',
-        options: ['≈ 1,0 Гц', '≈ 6,3 Гц', '≈ 0,16 Гц', '40 Гц'], right: 0,
-        why: 'ω₀ = √40 ≈ 6,32 рад/с; f₀ = ω₀/2π ≈ 1,0 Гц [1].' },
-      { q: 'Як змінюється резонансний пік при зменшенні згасання?',
-        options: ['Стає вищим і вужчим', 'Стає нижчим і ширшим', 'Зміщується до нуля', 'Зникає'], right: 0,
-        why: 'Чим менше згасання, тим вищий і вужчий пік [1].' },
-      { q: 'F₀ = 10 Н, k = 40 Н/м. Яке зміщення за дуже повільної дії сили (f → 0)?',
-        options: ['0,25 м', '4 м', '0,025 м', '10 м'], right: 0,
-        why: 'При ω → 0: A = F₀/(mω₀²) = F₀/k = 10/40 = 0,25 м.' },
-      { q: 'Що відбувається з амплітудою за f = f₀ при дуже малому опорі?',
-        options: ['Різко зростає', 'Дорівнює нулю', 'Не залежить від опору', 'Дорівнює F₀/k'], right: 0,
-        why: 'При b → 0 амплітуда необмежено зростає [1].' },
-      { q: 'Яке відставання коливань від сили за фазою точно на частоті ω = ω₀?',
-        options: ['90°', '0°', '180°', '45°'], right: 0,
-        why: 'δ = arctg(2βω/(ω₀² − ω²)); при ω = ω₀ знаменник нуль, δ = 90°.' }
+      { q: 'За якої умови виникає резонанс у моделі зі слабким згасанням?',
+        options: ['ω набагато менша за ω₀', 'ω збігається з ω₀', 'ω набагато більша за ω₀', 'F₀ дуже велика'], right: 1,
+        why: 'Максимальна амплітуда виникає, коли частота сили дорівнює власній частоті системи [1].' },
+      { q: 'm = 1 кг, k = 100 Н/м. Яка власна частота ω₀?',
+        options: ['100 рад/с', '10 рад/с', '1 рад/с', '0,1 рад/с'], right: 1,
+        why: 'ω₀ = √(k/m) = √100 = 10 рад/с [1].' },
+      { q: 'При ω = ω₀ = 10 рад/с, b = 2 кг/с, F₀ = 1 Н яка амплітуда?',
+        options: ['0,5 м', '0,05 м', '0,2 м', '0,005 м'], right: 1,
+        why: 'A = F₀/(b·ω) = 1/(2·10) = 0,05 м [1].' },
+      { q: 'Як зміниться амплітуда в резонансі, якщо b зменшити вдвічі (F₀ та ω₀ ті самі)?',
+        options: ['Зменшиться вдвічі', 'Зросте вдвічі', 'Не зміниться', 'Зросте вчетверо'], right: 1,
+        why: 'A_рез = F₀/(b·ω): при b/2 амплітуда подвоюється [1].' },
+      { q: 'Як змінюється резонансний пік зі зменшенням згасання?',
+        options: ['Нижчий і ширший', 'Вищий і вужчий', 'Вищий і ширший', 'Не змінюється'], right: 1,
+        why: 'Найбільший відгук — при найменшому згасанні; чим менше згасання, тим вужчий резонанс [1].' }
     ],
-    note: 'Щоб уникнути резонансу, змінюють власну частоту системи (масу, жорсткість) або вводять згасання (демпфери). Щоб використати його, налаштовують власну частоту на частоту потрібного сигналу — так працюють резонансні контури й камертони.',
-    related: ['fz-08-003', 'fz-08-002', 'fz-08-001'],
-    checked: '2026-12-20',
+    note: 'Резонанс — не «особливий» режим, а максимум на кривій A(ω). Зі зростанням опору пік знижується й розширюється [1].',
+    checked: '2026-12-21',
     sources: [{
       author: 'William Moebs, Samuel J. Ling, Jeff Sanny',
       title: 'University Physics Volume 1, розд. 15.6 «Forced Oscillations»',
       publisher: 'Houston: OpenStax',
       year: 2016,
-      pages: 'Розд. 15.6, рівняння 15.27–15.29, рис. 15.31',
+      pages: 'Розд. 15.6, рівняння 15.27–15.29',
       url: 'https://openstax.org/books/university-physics-volume-1/pages/15-6-forced-oscillations',
-      accessed: '2026-12-20'
-    }, {
-      author: 'William Moebs, Samuel J. Ling, Jeff Sanny',
-      title: 'University Physics Volume 1, розд. 15.5 «Damped Oscillations»',
-      publisher: 'Houston: OpenStax',
-      year: 2016,
-      pages: 'Розд. 15.5, F = −b·v, α = b/2m',
-      url: 'https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations',
-      accessed: '2026-12-20'
+      accessed: '2026-12-21'
     }]
   });
 })();

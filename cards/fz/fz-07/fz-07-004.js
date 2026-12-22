@@ -1,210 +1,171 @@
-/* Картка fz-07-004. Модель: центральний удар двох тіл на прямій без тертя з коефіцієнтом відновлення e (0 ≤ e ≤ 1): v₂′ − v₁′ = e·(v₁ − v₂) і збереження імпульсу; тіло 1 ліворуч від тіла 2; режим 2 — м’яч об нерухому масивну підлогу, g = 9,8 м/с². */
+/* Картка fz-07-004. Модель: одновимірне зіткнення двох тіл (візків) масами m₁ і m₂ зі швидкостями v₁ і v₂ вздовж осі x; система замкнена; імпульс зберігається; відносна швидкість віддалення після удару u₂ − u₁ = e·(v₁ − v₂), e — коефіцієнт відновлення, 0 ≤ e ≤ 1. */
 (() => {
-  const TC = 1.5, PO = 1.5, XC = 180, TY = 136, CH = 34, BB = 226;
   const fmt = x => String(+(Math.abs(x) < 1e-9 ? 0 : x).toPrecision(4)).replace('.', ',').replace('-', '−');
   const num = (x, d = 1) => (Math.abs(x) < 1e-9 ? 0 : x).toFixed(d).replace('.', ',').replace('-', '−');
   const st = (o, s) => { Object.assign(o.el.style, s); return o; };
-  const fin = (m1, m2, v1, v2, u1, u2) => {
-    const M = m1 + m2, Ki = (m1 * v1 * v1 + m2 * v2 * v2) / 2, Kf = (m1 * u1 * u1 + m2 * u2 * u2) / 2;
-    return { M, u1, u2, P: m1 * v1 + m2 * v2, Pf: m1 * u1 + m2 * u2, Ki, Kf, dK: Ki - Kf, mu: m1 * m2 / M };
+  const res = (m1, m2, v1, v2, e) => {
+    const P = m1 * v1 + m2 * v2, d = e * (v1 - v2);
+    return { u1: (P - m2 * d) / (m1 + m2), u2: (P + m1 * d) / (m1 + m2) };
   };
-  const col = p => {
-    const hit = p.v1 > p.v2 + 1e-12, M = p.m1 + p.m2;
-    return Object.assign({ hit }, fin(p.m1, p.m2, p.v1, p.v2,
-      hit ? ((p.m1 - p.e * p.m2) * p.v1 + p.m2 * (1 + p.e) * p.v2) / M : p.v1, hit ? ((p.m2 - p.e * p.m1) * p.v2 + p.m1 * (1 + p.e) * p.v1) / M : p.v2));
-  };
-
+  const fin = p => res(p.m1, p.m2, p.v1, p.v2, p.e);
   VYDYVO.card({
     id: 'fz-07-004',
     title: 'Частково пружний удар: коефіцієнт відновлення',
     level: 3,
-    tags: ['імпульс', 'удар', 'коефіцієнт відновлення', 'відскок', 'втрата енергії'],
-    desc: 'Коефіцієнт відновлення e = (v₂′ − v₁′)/(v₁ − v₂) — відношення швидкості розходження тіл після удару до швидкості зближення до нього; для реальних ударів 0 ≤ e ≤ 1. ' +
-          'При e = 1 удар абсолютно пружний, при e = 0 — абсолютно непружний (тіла рухаються разом); втрата кінетичної енергії ΔK = (1 − e²)·m₁m₂(v₁ − v₂)²/(2(m₁ + m₂)). ' +
-          'Для м’яча, що падає з h на нерухому підлогу й підскакує на h′, e = √(h′/h). Модель: центральний удар на прямій без тертя; e вважається сталим; удар відбувається, якщо v₁ > v₂.',
-    formula: '<math display="block"><mi>e</mi><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mn>2</mn><mo>′</mo></msubsup><mo>−</mo><msubsup><mi>v</mi><mn>1</mn><mo>′</mo></msubsup></mrow><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub></mrow></mfrac></math><math display="block"><msub><mi>m</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><msub><mi>m</mi><mn>1</mn></msub><msubsup><mi>v</mi><mn>1</mn><mo>′</mo></msubsup><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msubsup><mi>v</mi><mn>2</mn><mo>′</mo></msubsup></math><math display="block"><mi>ΔK</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo>)</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msub><mi>μ</mi><mi>пр</mi></msub><msup><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub><mo>)</mo><mn>2</mn></msup></math>',
+    tags: ['імпульс', 'коефіцієнт відновлення', 'удар', 'непружне зіткнення', 'кінетична енергія'],
+    desc: 'Коефіцієнт відновлення e — безрозмірне відношення швидкості віддалення тіл після удару до швидкості зближення до нього: e = (u₂ − u₁)/(v₁ − v₂); для більшості реальних зіткнень 0 ≤ e ≤ 1. ' +
+          'При e = 1 удар абсолютно пружний, при e = 0 — абсолютно непружний (тіла не відскакують); імпульс зберігається завжди, а кінетична енергія втрачається при e < 1. ' +
+          'Картка показує зіткнення візків і втрату K залежно від e (модель: рух уздовж однієї осі, система замкнена, e стале й не залежить від швидкості, час на анімації масштабовано).',
+    formula: '<math display="block"><mi>e</mi><mo>=</mo><mfrac><mrow><msub><mi>u</mi><mn>2</mn></msub><mo>−</mo><msub><mi>u</mi><mn>1</mn></msub></mrow><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>p</mi><mo>=</mo><mi>const</mi></math>' +
+             '<math display="block"><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><mi>e</mi><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub><mo>)</mo></mrow><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub></mrow></mfrac></math>' +
+             '<math display="block"><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msub><mi>m</mi><mn>1</mn></msub><mi>e</mi><mo>(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub><mo>)</mo></mrow><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub></mrow></mfrac></math>',
     vars: [
       ['m₁, m₂', 'маси тіл', 'кг'],
-      ['v₁, v₂', 'швидкості до удару (проєкції на вісь)', 'м/с'],
-      ['v₁′, v₂′', 'швидкості після удару', 'м/с'],
+      ['v₁, v₂', 'швидкості до удару (знак — напрям)', 'м/с'],
+      ['u₁, u₂', 'швидкості після удару', 'м/с'],
       ['e', 'коефіцієнт відновлення', '—'],
-      ['ΔK', 'втрата кінетичної енергії', 'Дж'],
-      ['μ_пр', 'зведена маса m₁m₂/(m₁ + m₂)', 'кг'],
-      ['h, h′', 'висота падіння й висота відскоку м’яча', 'м']
+      ['ΔK', 'втрата кінетичної енергії', 'Дж']
     ],
     params: [
       { key: 'm1', label: 'Маса m₁', unit: 'кг', min: 1, max: 10, step: 1, def: 2 },
-      { key: 'm2', label: 'Маса m₂', unit: 'кг', min: 1, max: 10, step: 1, def: 2 },
-      { key: 'v1', label: 'Швидкість v₁', unit: 'м/с', min: -10, max: 10, step: 1, def: 6 },
-      { key: 'v2', label: 'Швидкість v₂', unit: 'м/с', min: -10, max: 10, step: 1, def: 0 },
-      { key: 'e', label: 'Коефіцієнт e', unit: '', min: 0, max: 1, step: 0.05, def: 0.5 }
+      { key: 'm2', label: 'Маса m₂', unit: 'кг', min: 1, max: 10, step: 1, def: 4 },
+      { key: 'v1', label: 'Швидкість v₁', unit: 'м/с', min: 2, max: 10, step: 1, def: 6 },
+      { key: 'v2', label: 'Швидкість v₂', unit: 'м/с', min: -10, max: 1, step: 1, def: 0 },
+      { key: 'e', label: 'Коефіцієнт відновлення e', unit: '', min: 0, max: 1, step: 0.05, def: 0.5 }
     ],
     anim: {
-      view: [360, 352],
-      setup(svg, lib) {
-        const el = { lib, svg };
-        el.track = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '2' }); el.track.set(8, TY + 5, 352, TY + 5);
-        el.c1 = st(lib.path(svg, ''), { fill: 'var(--accent)', fillOpacity: '0.25', stroke: 'var(--accent)', strokeWidth: '2.5' });
-        el.c2 = st(lib.path(svg, ''), { fill: 'var(--muted)', fillOpacity: '0.25', stroke: 'var(--muted)', strokeWidth: '2.5' });
-        el.w = [0, 1, 2, 3].map(() => st(lib.circle(svg, 5, ''), { fill: 'var(--muted)' }));
-        el.n1 = lib.text(svg, '1', 'muted-label'); el.n2 = lib.text(svg, '2', 'muted-label');
-        el.a1 = lib.arrow(svg, 'v₁', 'velocity'); el.a2 = lib.arrow(svg, 'v₂', 'velocity');
-        el.ph = lib.text(svg, '', 'muted-label');
-        lib.text(svg, 'Умовний масштаб часу; тертя немає', 'muted-label').set(8, 16);
-        lib.text(svg, 'Вісь x — вправо', 'muted-label').set(150, 168);
-        lib.text(svg, 'Тіло 1 — ліворуч від тіла 2', 'muted-label').set(150, 186);
-        el.bk = st(lib.path(svg, ''), { fill: 'var(--accent)', fillOpacity: '0.6', stroke: 'none' });
-        el.bf = st(lib.path(svg, ''), { fill: 'var(--v-force)', fillOpacity: '0.6', stroke: 'none' });
-        el.bl = st(lib.path(svg, ''), { fill: 'var(--muted)', fillOpacity: '0.45', stroke: 'none' });
-        lib.text(svg, 'K до', 'muted-label').set(30, BB + 16); lib.text(svg, 'K після', 'muted-label').set(92, BB + 16);
-        const mk = () => { const q = lib.text(svg, '', 'label'); q.el.style.fill = 'var(--text)'; q.el.style.fontSize = '13px'; return q; };
-        el.r = [0, 1, 2, 3, 4].map(mk);
-        return el;
-      },
-      frame(t, p, el) {
-        const { svg } = el, c = col(p), w1 = 28 + 3.5 * p.m1, w2 = 28 + 3.5 * p.m2;
-        const vm = Math.max(Math.abs(p.v1), Math.abs(p.v2), Math.abs(c.u1), Math.abs(c.u2), 1e-9), k = 60 / vm;
-        const tt = Math.min(t % (TC + PO + 0.9), TC + PO);
-        let e1 = XC - 20, e2 = XC + 20, a1 = p.v1, a2 = p.v2, ph = 'зіткнення не відбудеться';
-        if (c.hit) {
-          if (tt < TC) { e1 = XC + k * p.v1 * (tt - TC); e2 = XC + k * p.v2 * (tt - TC); ph = 'до удару'; }
-          else { e1 = XC + k * c.u1 * (tt - TC); e2 = XC + k * c.u2 * (tt - TC); a1 = c.u1; a2 = c.u2; ph = 'після удару'; }
-        }
-        const box = (x0, x1) => [[x0, TY], [x1, TY], [x1, TY - CH], [x0, TY - CH], [x0, TY]];
-        el.c1.set(box(e1 - w1, e1)); el.c2.set(box(e2, e2 + w2));
-        [[e1 - w1 + 10, 0], [e1 - 10, 1], [e2 + 10, 2], [e2 + w2 - 10, 3]].forEach(([x, i]) => el.w[i].set(x, TY + 1));
-        el.n1.set(e1 - w1 / 2 - 3, TY - 12, '1'); el.n2.set(e2 + w2 / 2 - 3, TY - 12, '2');
-        el.a1.set(e1 - w1 / 2, TY - CH - 34, 60 * a1 / vm + 1e-4, 0);
-        el.a2.set(e2 + w2 / 2, TY - CH - 14, 60 * a2 / vm + 1e-4, 0);
-        el.ph.set(8, 34, ph);
-        for (const o of [el.c1, el.c2, el.n1, el.n2, el.a1, el.a2]) svg.appendChild(o.el);
-        const H = 56, hf = H * c.Kf / Math.max(c.Ki, 1e-9), bar = (x, y0, y1) => [[x, y0], [x + 36, y0], [x + 36, y1], [x, y1], [x, y0]];
-        el.bk.set(bar(30, BB, BB - H)); el.bf.set(bar(92, BB, BB - hf)); el.bl.set(bar(92, BB - hf, BB - H));
-        el.r[0].set(8, 268, c.hit ? `v₁′ = ${num(c.u1, 2)} м/с;  v₂′ = ${num(c.u2, 2)} м/с` : 'v₁ ≤ v₂: тіла не зближуються');
-        el.r[1].set(8, 286, `p до = ${num(c.P, 2)};  p після = ${num(c.Pf, 2)} кг·м/с`);
-        el.r[2].set(8, 304, `K до = ${num(c.Ki, 1)} Дж;  K після = ${num(c.Kf, 1)} Дж`);
-        el.r[3].set(8, 322, c.hit ? `ΔK = ${num(c.dK, 1)} Дж (${num(100 * c.dK / c.Ki, 1)} % від K до)` : 'ΔK = 0 (удару немає)');
-        el.r[4].set(8, 340, `e = (v₂′ − v₁′)/(v₁ − v₂) = ${num(p.e, 2)}`);
-      }
+    view: [360, 330],
+    setup(svg, lib) {
+      const el = { lib, svg };
+      el.floor = st(lib.line(svg, ''), { stroke: 'var(--muted)', strokeWidth: '2' }); el.floor.set(10, 110, 350, 110);
+      el.c1 = st(lib.path(svg, ''), { fill: 'var(--accent)', fillOpacity: '0.35', stroke: 'var(--accent)', strokeWidth: '2.5' });
+      el.c2 = st(lib.path(svg, ''), { fill: 'var(--v-force)', fillOpacity: '0.35', stroke: 'var(--v-force)', strokeWidth: '2.5' });
+      el.t1 = lib.text(svg, 'm₁', 'muted-label'); el.t2 = lib.text(svg, 'm₂', 'muted-label');
+      el.a1 = lib.arrow(svg, 'v₁', 'velocity'); el.a2 = lib.arrow(svg, 'v₂', 'velocity');
+      el.b1 = st(lib.path(svg, ''), { fill: 'var(--accent)', fillOpacity: '0.6', stroke: 'none' });
+      el.b2 = st(lib.path(svg, ''), { fill: 'var(--v-force)', fillOpacity: '0.6', stroke: 'none' });
+      lib.text(svg, 'K до', 'muted-label').set(8, 156); lib.text(svg, 'K після', 'muted-label').set(8, 186);
+      const mk = () => { const q = lib.text(svg, '', 'label'); q.el.style.fill = 'var(--text)'; q.el.style.fontSize = '13px'; return q; };
+      el.r1 = mk(); el.r2 = mk(); el.r3 = mk(); el.r4 = mk(); el.r5 = mk();
+      return el;
+    },
+    frame(t, p, el) {
+      const { svg } = el, f = fin(p), W = 46, XC = 180;
+      const tau = Math.min(t % 6, 4), post = tau >= 2;
+      const vm = Math.max(Math.abs(p.v1), Math.abs(p.v2), Math.abs(f.u1), Math.abs(f.u2), 1e-9);
+      const K = Math.min(8, 130 / (2 * vm)), s = K * (tau - 2);
+      const w1 = post ? f.u1 : p.v1, w2 = post ? f.u2 : p.v2;
+      const c1 = XC - W / 2 + w1 * s, c2 = XC + W / 2 + w2 * s;
+      const box = c => [[c - W / 2, 110], [c + W / 2, 110], [c + W / 2, 76], [c - W / 2, 76], [c - W / 2, 110]];
+      el.c1.set(box(c1)); el.c2.set(box(c2));
+      el.t1.set(c1 - 9, 98); el.t2.set(c2 - 9, 98);
+      el.a1.set(c1, 60, 60 * w1 / vm, 0); el.a2.set(c2, 44, 60 * w2 / vm, 0);
+      const Kb = p.m1 * p.v1 * p.v1 / 2 + p.m2 * p.v2 * p.v2 / 2, Ka = p.m1 * f.u1 * f.u1 / 2 + p.m2 * f.u2 * f.u2 / 2;
+      const Km = Math.max(Kb, 1e-9), bar = (y, E) => [[70, y], [70 + 270 * E / Km, y], [70 + 270 * E / Km, y + 16], [70, y + 16], [70, y]];
+      el.b1.set(bar(144, Kb)); el.b2.set(bar(174, post ? Ka : 0));
+      const pb = p.m1 * p.v1 + p.m2 * p.v2, pa = p.m1 * f.u1 + p.m2 * f.u2;
+      el.r1.set(8, 228, `v₁ = ${num(p.v1)} → u₁ = ${num(f.u1, 2)} м/с`);
+      el.r2.set(8, 246, `v₂ = ${num(p.v2)} → u₂ = ${num(f.u2, 2)} м/с`);
+      el.r3.set(8, 264, `p до = ${num(pb, 1)};  p після = ${num(pa, 1)} кг·м/с`);
+      el.r4.set(8, 282, `K до = ${num(Kb, 1)} Дж;  K після = ${num(Ka, 1)} Дж`);
+      el.r5.set(8, 300, `втрата K = ${num(Kb - Ka, 1)} Дж (${num(Kb > 0 ? 100 * (Kb - Ka) / Kb : 0, 0)} % від K до)`);
+      svg.appendChild(el.t1.el); svg.appendChild(el.t2.el); svg.appendChild(el.a1.el); svg.appendChild(el.a2.el);
+    }
     },
     example: p => {
-      const c = col(p), q = x => fmt(x);
-      const head = `m₁ = ${q(p.m1)} кг; m₂ = ${q(p.m2)} кг; v₁ = ${q(p.v1)} м/с; v₂ = ${q(p.v2)} м/с; e = ${q(p.e)}`;
-      if (!c.hit) return { given: head, steps: [`v₁ ≤ v₂: тіло 1 не наздоганяє тіло 2, зіткнення не відбудеться`], answer: 'швидкості не змінюються' };
+      const f = fin(p), P = p.m1 * p.v1 + p.m2 * p.v2;
+      const Kb = p.m1 * p.v1 * p.v1 / 2 + p.m2 * p.v2 * p.v2 / 2, Ka = p.m1 * f.u1 * f.u1 / 2 + p.m2 * f.u2 * f.u2 / 2;
       return {
-        given: head,
+        given: `m₁ = ${fmt(p.m1)} кг; m₂ = ${fmt(p.m2)} кг; v₁ = ${fmt(p.v1)} м/с; v₂ = ${fmt(p.v2)} м/с; e = ${fmt(p.e)}`,
         steps: [
-          `v₁′ = ((m₁ − e·m₂)v₁ + m₂(1 + e)v₂)/(m₁ + m₂) = ${q(c.u1)} м/с`,
-          `v₂′ = ((m₂ − e·m₁)v₂ + m₁(1 + e)v₁)/(m₁ + m₂) = ${q(c.u2)} м/с`,
-          `Перевірка: v₂′ − v₁′ = ${q(c.u2 - c.u1)} м/с = e·(v₁ − v₂) = ${q(p.e * (p.v1 - p.v2))} м/с; імпульс: до ${q(c.P)}, після ${q(c.Pf)} кг·м/с`,
-          `Втрата: ΔK = K до − K після = ${q(c.Ki)} − ${q(c.Kf)} = ${q(c.dK)} Дж`
+          `Швидкість зближення: v₁ − v₂ = ${fmt(p.v1 - p.v2)} м/с; віддалення: u₂ − u₁ = e·(v₁ − v₂) = ${fmt(p.e * (p.v1 - p.v2))} м/с`,
+          `Імпульс: p = m₁v₁ + m₂v₂ = ${fmt(P)} кг·м/с`,
+          `u₁ = [p − m₂·e·(v₁ − v₂)]/(m₁ + m₂) = ${fmt(f.u1)} м/с; u₂ = [p + m₁·e·(v₁ − v₂)]/(m₁ + m₂) = ${fmt(f.u2)} м/с`,
+          `K до = ${fmt(Kb)} Дж; K після = ${fmt(Ka)} Дж; ΔK = ${fmt(Kb - Ka)} Дж`
         ],
-        answer: `v₁′ = ${q(c.u1)} м/с; v₂′ = ${q(c.u2)} м/с; ΔK = ${q(c.dK)} Дж`
+        answer: `u₁ = ${fmt(f.u1)} м/с; u₂ = ${fmt(f.u2)} м/с; ΔK = ${fmt(Kb - Ka)} Дж`
       };
     },
     apply: {
       inputs: [
-        { key: 'mode', label: 'Що знайти', options: ['Швидкості й втрату енергії після удару', 'e м’яча за висотою відскоку'], def: 0 },
-        { key: 'm1', label: 'Маса m₁ (тіло ліворуч)', unit: 'кг', min: 0.001, max: 1000000, def: 2, from: 'm1', when: { mode: 0 } },
-        { key: 'm2', label: 'Маса m₂', unit: 'кг', min: 0.001, max: 1000000, def: 2, from: 'm2', when: { mode: 0 } },
-        { key: 'v1', label: 'Швидкість v₁ (вправо додатна)', unit: 'м/с', min: -1000000, max: 1000000, def: 6, from: 'v1', when: { mode: 0 } },
-        { key: 'v2', label: 'Швидкість v₂', unit: 'м/с', min: -1000000, max: 1000000, def: 0, from: 'v2', when: { mode: 0 } },
-        { key: 'e', label: 'Коефіцієнт відновлення e', unit: '', min: 0, max: 1, def: 0.5, from: 'e', when: { mode: 0 } },
-        { key: 'h', label: 'Висота падіння h', unit: 'м', min: 0.001, max: 1000, def: 1, when: { mode: 1 } },
-        { key: 'h2', label: 'Висота відскоку h′', unit: 'м', min: 0, max: 1000, def: 0.64, when: { mode: 1 } }
+        { key: 'm1', label: 'Маса m₁', unit: 'кг', min: 0.001, max: 10000000, def: 2, from: 'm1' },
+        { key: 'm2', label: 'Маса m₂', unit: 'кг', min: 0.001, max: 10000000, def: 4, from: 'm2' },
+        { key: 'v1', label: 'Швидкість v₁', unit: 'м/с', min: -100000, max: 100000, def: 6, from: 'v1' },
+        { key: 'v2', label: 'Швидкість v₂', unit: 'м/с', min: -100000, max: 100000, def: 0, from: 'v2' },
+        { key: 'e', label: 'Коефіцієнт відновлення e', unit: '', min: 0, max: 1, def: 0.5, from: 'e' }
       ],
       calc: v => {
-        const q = x => fmt(x);
-        if (v.mode === 1) {
-          const e = Math.sqrt(v.h2 / v.h), va = Math.sqrt(2 * 9.8 * v.h), vb = Math.sqrt(2 * 9.8 * v.h2);
-          return {
-            warn: v.h2 > v.h ? 'h′ > h: e > 1, для звичайного відскоку це неможливо без додаткового джерела енергії; перевірте вимірювання.' : '',
-            steps: [
-              `Дано: h = ${q(v.h)} м; h′ = ${q(v.h2)} м; g = 9,8 м/с²`,
-              `Швидкість перед ударом: v = √(2gh) = ${q(va)} м/с`,
-              `Швидкість після удару: v′ = √(2gh′) = ${q(vb)} м/с`,
-              `Підлога нерухома й масивна, тому e = v′ / v = √(h′ / h) = ${q(e)}`,
-              `Частка збереженої кінетичної енергії: e² = h′ / h = ${q(v.h2 / v.h)}`
-            ],
-            result: `e ≈ ${q(e)}`
-          };
-        }
-        const c = col(v), head = `Дано: m₁ = ${q(v.m1)} кг; m₂ = ${q(v.m2)} кг; v₁ = ${q(v.v1)} м/с; v₂ = ${q(v.v2)} м/с; e = ${q(v.e)}`;
-        if (!c.hit) return { warn: 'v₁ ≤ v₂: тіло 1 не наздоганяє тіло 2, зіткнення не відбудеться.', steps: [head], result: 'швидкості не змінюються' };
+        const f = res(v.m1, v.m2, v.v1, v.v2, v.e);
+        const Kb = v.m1 * v.v1 * v.v1 / 2 + v.m2 * v.v2 * v.v2 / 2, Ka = v.m1 * f.u1 * f.u1 / 2 + v.m2 * f.u2 * f.u2 / 2;
         return {
-          warn: '',
+          warn: v.v1 <= v.v2 ? 'v₁ ≤ v₂: якщо тіло 1 розташоване зліва від тіла 2, удару не буде; розрахунок формальний.' : '',
           steps: [
-            head,
-            `Імпульс системи: p = m₁v₁ + m₂v₂ = ${q(c.P)} кг·м/с`,
-            `Швидкість після удару: v₁′ = ((m₁ − e·m₂)v₁ + m₂(1 + e)v₂)/(m₁ + m₂) = ${q(c.u1)} м/с`,
-            `v₂′ = ((m₂ − e·m₁)v₂ + m₁(1 + e)v₁)/(m₁ + m₂) = ${q(c.u2)} м/с`,
-            `Перевірка: v₂′ − v₁′ = ${q(c.u2 - c.u1)} м/с = e·(v₁ − v₂) = ${q(v.e * (v.v1 - v.v2))} м/с; імпульс після удару ${q(c.Pf)} кг·м/с`,
-            `Втрата енергії: ΔK = ${q(c.Ki)} − ${q(c.Kf)} = ${q(c.dK)} Дж (${q(100 * c.dK / c.Ki)} % від K до)`,
-            `Перевірка: ΔK = (1 − e²)·½·μ_пр·(v₁ − v₂)² = ${q((1 - v.e * v.e) * 0.5 * c.mu * (v.v1 - v.v2) ** 2)} Дж`
+            `Дано: m₁ = ${fmt(v.m1)} кг; m₂ = ${fmt(v.m2)} кг; v₁ = ${fmt(v.v1)} м/с; v₂ = ${fmt(v.v2)} м/с; e = ${fmt(v.e)}`,
+            `Швидкість віддалення: u₂ − u₁ = e·(v₁ − v₂) = ${fmt(v.e * (v.v1 - v.v2))} м/с`,
+            `u₁ = [m₁v₁ + m₂v₂ − m₂·e·(v₁ − v₂)]/(m₁ + m₂) = ${fmt(f.u1)} м/с`,
+            `u₂ = [m₁v₁ + m₂v₂ + m₁·e·(v₁ − v₂)]/(m₁ + m₂) = ${fmt(f.u2)} м/с`,
+            `K до = ${fmt(Kb)} Дж; K після = ${fmt(Ka)} Дж; ΔK = ${fmt(Kb - Ka)} Дж`
           ],
-          result: `v₁′ = ${q(c.u1)} м/с; v₂′ = ${q(c.u2)} м/с; ΔK = ${q(c.dK)} Дж`
+          result: `u₁ = ${fmt(f.u1)} м/с; u₂ = ${fmt(f.u2)} м/с; ΔK = ${fmt(Kb - Ka)} Дж`
         };
       },
       assumptions: [
-        'Коефіцієнт відновлення: e = −(v₂′ − v₁′)/(v₂ − v₁); e = 1 — пружний удар, e = 0 — повністю непружний [2].',
-        'Для замкненої системи сумарний імпульс зберігається: p₁ + p₂ = const [1].',
-        'Формули для v₁′, v₂′ і ΔK — розв’язок системи «закон збереження імпульсу + означення e» у межах моделі.',
-        'Для м’яча й нерухомої масивної підлоги: v = √(2gh), v′ = √(2gh′), e = v′/v — виведення з означення e й закону збереження енергії в падінні; g = 9,8 м/с².'
+        'Відносна швидкість віддалення після удару пропорційна відносній швидкості зближення до нього; коефіцієнт пропорційності — e [1].',
+        'e = 0 — абсолютно непружний удар, e = 1 — абсолютно пружний; у більшості реальних зіткнень 0 ≤ e ≤ 1 [1].',
+        'Імпульс замкненої системи зберігається: p₁ + p₂ = const [2]; формули u₁, u₂ випливають із цих двох умов.'
       ],
       limits: [
-        'Значення e залежить від матеріалів, форми тіл, швидкості та температури; його береться з вимірювання для конкретної пари тіл.',
-        'Для e > 1 (вибухові зіткнення) і e < 0 (тіла проходять одне крізь одне) модель не розглядається [2].',
-        'Опір повітря в режимі м’яча не враховано: при великих висотах й легких м’ячах оцінка e занижується.',
-        'Центральний удар на прямій; тертя й обертання не враховані.'
+        'e — властивість пари поверхонь, а не одного тіла; у моделі воно стале.',
+        'У реальних зіткненнях e може залежати від швидкості удару (наприклад, для клюшок для гольфу e зменшується зі зростанням швидкості) [1].',
+        'Модель одновимірна й не враховує тертя та обертання тіл під час удару.',
+        'e > 1 (надпружний удар) у моделі не розглядається.'
       ],
       mistakes: [
-        'Плутають e з часткою збереженої енергії: частка збереженої K дорівнює e² (для підлоги), а не e.',
-        'Беруть для e відношення швидкостей кожного тіла окремо, а не відносних швидкостей.',
-        'Підставляють висоти замість швидкостей: e = v′/v = √(h′/h), а не h′/h.',
-        'Не враховують знаки проєкцій швидкостей при русі назустріч.'
+        'Вважають, що e = 0 означає «втрату всього імпульсу»: імпульс зберігається, тіла рухаються разом.',
+        'Плутають знаки: у формулі e швидкість зближення беруть v₁ − v₂, віддалення — u₂ − u₁.',
+        'Застосовують e до швидкості одного тіла, а не до відносної швидкості пари.',
+        'Беруть e = √(h₂/h₁) для удару двох рухомих тіл: ця формула стосується м’яча, що падає на нерухому поверхню [1].'
       ],
       refs: [
-        { name: 'Закон збереження імпульсу', value: 'p₁ + p₂ = const', src: 1 },
-        { name: 'Коефіцієнт відновлення', value: 'e = −(v₂ᶠ − v₁ᶠ)/(v₂ⁱ − v₁ⁱ)', src: 2 },
-        { name: 'Межі e', value: 'e = 1 пружний, e = 0 непружний', src: 2 }
+        { name: 'e для м’яча, що падає на поверхню', value: 'e = √(h_відскоку / h_падіння)', src: 1 },
+        { name: 'Збереження імпульсу', value: 'p₁ + p₂ = const', src: 2 }
       ]
     },
     quiz: [
-      { q: 'm₁ = m₂ = 2 кг, v₁ = 6 м/с, v₂ = 0, e = 0,5. Яка v₁′?',
-        options: ['1,5 м/с', '3 м/с', '4,5 м/с', '0 м/с'], right: 0,
-        why: 'v₁′ = ((2 − 0,5·2)·6)/4 = 1,5 м/с [2].' },
-      { q: 'Для тих самих даних яка v₂′?',
-        options: ['4,5 м/с', '3 м/с', '6 м/с', '1,5 м/с'], right: 0,
-        why: 'v₂′ = (2·1,5·6)/4 = 4,5 м/с; перевірка: v₂′ − v₁′ = 3 = e·6.' },
-      { q: 'Скільки кінетичної енергії втрачено в цьому ударі?',
-        options: ['13,5 Дж', '36 Дж', '22,5 Дж', '0 Дж'], right: 0,
-        why: 'K до = 36 Дж; K після = 2·1,5²/2 + 2·4,5²/2 = 22,5 Дж; ΔK = 13,5 Дж.' },
-      { q: 'М’яч упав з 1 м і підскочив на 0,64 м об нерухому підлогу. Чому дорівнює e?',
-        options: ['0,8', '0,64', '0,36', '1,56'], right: 0,
-        why: 'e = √(h′/h) = √0,64 = 0,8.' },
-      { q: 'Що означає e = 0?',
-        options: ['Тіла рухаються разом після удару', 'Удар абсолютно пружний', 'Тіла не зіткнулись', 'Імпульс не зберігається'], right: 0,
-        why: 'При e = 0 швидкість розходження нульова: тіла рухаються разом [2].' }
+      { q: 'Чому дорівнює e при абсолютно пружному ударі?',
+        options: ['0', '0,5', '1', '2'], right: 2,
+        why: 'При e = 1 віддалення тіл відбувається з тією самою відносною швидкістю, що й зближення; кінетична енергія зберігається [1].' },
+      { q: 'Чому дорівнює e при абсолютно непружному ударі (тіла не відскакують)?',
+        options: ['0', '1', '0,5', 'Нескінченності'], right: 0,
+        why: 'При e = 0 швидкість віддалення нульова — тіла рухаються разом [1].' },
+      { q: 'm₁ = 2 кг, v₁ = 6 м/с, m₂ = 4 кг, v₂ = 0, e = 0,5. Яка швидкість m₂ після удару?',
+        options: ['4 м/с', '3 м/с', '2 м/с', '6 м/с'], right: 1,
+        why: 'u₂ = [12 + 2·0,5·6]/6 = 18/6 = 3 м/с; u₁ = [12 − 4·3]/6 = 0.' },
+      { q: 'М’яч упав з висоти 1 м і відскочив на 0,64 м. Чому дорівнює e?',
+        options: ['0,64', '0,8', '0,36', '0,32'], right: 1,
+        why: 'e = √(0,64/1) = 0,8: корінь із відношення висот [1].' },
+      { q: 'Яка величина обов’язково зберігається при будь-якому e (замкнена система)?',
+        options: ['Кінетична енергія', 'Сумарний імпульс', 'Швидкість першого тіла', 'Відносна швидкість'], right: 1,
+        why: 'Імпульс замкненої системи зберігається в усіх зіткненнях [2].' }
     ],
-    note: 'Коефіцієнт e вимірюють прямо: достатньо скинути м’яч з висоти h і виміряти висоту першого відскоку h′, тоді e = √(h′/h). Кожен відскок зменшує висоту в e² раз, тож за e = 0,8 після кожного відскоку м’яч піднімається на 64 % попередньої висоти.',
-    related: ['fz-07-002', 'fz-07-003', 'fz-06-003'],
-    checked: '2026-12-20',
+    note: 'Чим менше e, тим більша частка кінетичної енергії втрачається; при e = 1 втрати немає, при e = 0 вони максимальні. Коефіцієнт e зручно знайти експериментально за висотою відскоку м’яча.',
+    checked: '2026-12-21',
     sources: [{
+      author: 'Wikipedia contributors',
+      title: 'Coefficient of restitution',
+      publisher: 'Wikipedia, The Free Encyclopedia',
+      year: 2026,
+      pages: 'Розділи: визначення; значення e = 0 і e = 1; залежність від швидкості',
+      url: 'https://en.wikipedia.org/wiki/Coefficient_of_restitution',
+      accessed: '2026-12-21'
+    }, {
       author: 'William Moebs, Samuel J. Ling, Jeff Sanny',
       title: 'University Physics Volume 1, розд. 9.3 «Conservation of Linear Momentum»',
       publisher: 'Houston: OpenStax',
       year: 2016,
-      pages: 'Розд. 9.3, рівняння 9.15–9.16 (p₁ + p₂ = const для замкненої системи)',
+      pages: 'Розд. 9.3, рівняння 9.15–9.17',
       url: 'https://openstax.org/books/university-physics-volume-1/pages/9-3-conservation-of-linear-momentum',
-      accessed: '2026-12-20'
-    }, {
-      author: 'Christopher Duston',
-      title: 'Conservation Laws, Newton’s Laws, and Kinematics 2e, розд. 8.5 «Relative Velocity and the Coefficient of Restitution»',
-      publisher: 'Physics LibreTexts, Merrimack College (CC BY-SA 4.0)',
-      year: 2022,
-      pages: 'Розд. 8.5, означення e = −(v₂f − v₁f)/(v₂i − v₁i)',
-      url: 'https://phys.libretexts.org/Courses/Merrimack_College/Conservation_Laws_Newton%27s_Laws_and_Kinematics_version_2.0/08%3A_C8)_Conservation_of_Energy-_Kinetic_and_Gravitational/8.05%3A_Relative_Velocity_and_the_Coefficient_of_Restitution',
-      accessed: '2026-12-20'
+      accessed: '2026-12-21'
     }]
   });
 })();

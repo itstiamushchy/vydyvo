@@ -79,6 +79,8 @@ svg.hide-labels .arrow text,svg.hide-labels .label{display:none!important}
 .scene:fullscreen{display:flex;flex-direction:column;padding:16px;overflow:auto;background:var(--bg)}
 .scene:fullscreen svg{flex:1;min-height:0;max-height:none}
 @media (min-width:900px) and (min-aspect-ratio:1/1){.scene:fullscreen{display:block;padding:16px 16px 16px calc(100% - 396px)}.scene:fullscreen svg{position:fixed;top:16px;left:16px;width:calc(100vw - 428px);height:calc(100vh - 32px);max-height:none}}
+@media (max-aspect-ratio:1/1){.scene:fullscreen svg{flex:0 1 auto;height:auto;min-height:0;max-height:62vh}.scene:fullscreen .bar{margin:4px 0}.scene:fullscreen .bar button{min-height:36px}.scene:fullscreen .param{margin-top:2px;gap:0 8px}.scene:fullscreen .param input[type=range]{min-height:28px}.scene:fullscreen .param input[type=number]{min-height:34px}.scene:fullscreen .layers{margin-top:2px}.scene:fullscreen .layers label{min-height:32px}}
+@media (max-width:899px) and (min-aspect-ratio:1/1){.scene:fullscreen{display:block;padding:8px 8px 8px calc(100% - 308px)}.scene:fullscreen svg{position:fixed;top:8px;left:8px;width:calc(100vw - 324px);height:calc(100vh - 16px);max-height:none}.scene:fullscreen .bar button{min-height:36px}.scene:fullscreen .param{margin-top:2px}.scene:fullscreen .param input[type=range]{min-height:28px}.scene:fullscreen .param input[type=number]{width:5em;min-height:34px}.scene:fullscreen .layers label{min-height:32px}}
 .apply ul{margin:0 0 8px;padding-left:20px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .nav .done{order:0;flex:1 0 100%}
